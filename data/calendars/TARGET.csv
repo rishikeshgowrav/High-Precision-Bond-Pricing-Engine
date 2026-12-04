@@ -1,0 +1,326 @@
+# TARGET: fixed-date holidays only (sample data)
+date,name
+2000-01-01,New Year
+2000-05-01,Labour Day
+2000-12-25,Christmas
+2000-12-26,St Stephen
+2001-01-01,New Year
+2001-05-01,Labour Day
+2001-12-25,Christmas
+2001-12-26,St Stephen
+2002-01-01,New Year
+2002-05-01,Labour Day
+2002-12-25,Christmas
+2002-12-26,St Stephen
+2003-01-01,New Year
+2003-05-01,Labour Day
+2003-12-25,Christmas
+2003-12-26,St Stephen
+2004-01-01,New Year
+2004-05-01,Labour Day
+2004-12-25,Christmas
+2004-12-26,St Stephen
+2005-01-01,New Year
+2005-05-01,Labour Day
+2005-12-25,Christmas
+2005-12-26,St Stephen
+2006-01-01,New Year
+2006-05-01,Labour Day
+2006-12-25,Christmas
+2006-12-26,St Stephen
+2007-01-01,New Year
+2007-05-01,Labour Day
+2007-12-25,Christmas
+2007-12-26,St Stephen
+2008-01-01,New Year
+2008-05-01,Labour Day
+2008-12-25,Christmas
+2008-12-26,St Stephen
+2009-01-01,New Year
+2009-05-01,Labour Day
+2009-12-25,Christmas
+2009-12-26,St Stephen
+2010-01-01,New Year
+2010-05-01,Labour Day
+2010-12-25,Christmas
+2010-12-26,St Stephen
+2011-01-01,New Year
+2011-05-01,Labour Day
+2011-12-25,Christmas
+2011-12-26,St Stephen
+2012-01-01,New Year
+2012-05-01,Labour Day
+2012-12-25,Christmas
+2012-12-26,St Stephen
+2013-01-01,New Year
+2013-05-01,Labour Day
+2013-12-25,Christmas
+2013-12-26,St Stephen
+2014-01-01,New Year
+2014-05-01,Labour Day
+2014-12-25,Christmas
+2014-12-26,St Stephen
+2015-01-01,New Year
+2015-05-01,Labour Day
+2015-12-25,Christmas
+2015-12-26,St Stephen
+2016-01-01,New Year
+2016-05-01,Labour Day
+2016-12-25,Christmas
+2016-12-26,St Stephen
+2017-01-01,New Year
+2017-05-01,Labour Day
+2017-12-25,Christmas
+2017-12-26,St Stephen
+2018-01-01,New Year
+2018-05-01,Labour Day
+2018-12-25,Christmas
+2018-12-26,St Stephen
+2019-01-01,New Year
+2019-05-01,Labour Day
+2019-12-25,Christmas
+2019-12-26,St Stephen
+2020-01-01,New Year
+2020-05-01,Labour Day
+2020-12-25,Christmas
+2020-12-26,St Stephen
+2021-01-01,New Year
+2021-05-01,Labour Day
+2021-12-25,Christmas
+2021-12-26,St Stephen
+2022-01-01,New Year
+2022-05-01,Labour Day
+2022-12-25,Christmas
+2022-12-26,St Stephen
+2023-01-01,New Year
+2023-05-01,Labour Day
+2023-12-25,Christmas
+2023-12-26,St Stephen
+2024-01-01,New Year
+2024-05-01,Labour Day
+2024-12-25,Christmas
+2024-12-26,St Stephen
+2025-01-01,New Year
+2025-05-01,Labour Day
+2025-12-25,Christmas
+2025-12-26,St Stephen
+2026-01-01,New Year
+2026-05-01,Labour Day
+2026-12-25,Christmas
+2026-12-26,St Stephen
+2027-01-01,New Year
+2027-05-01,Labour Day
+2027-12-25,Christmas
+2027-12-26,St Stephen
+2028-01-01,New Year
+2028-05-01,Labour Day
+2028-12-25,Christmas
+2028-12-26,St Stephen
+2029-01-01,New Year
+2029-05-01,Labour Day
+2029-12-25,Christmas
+2029-12-26,St Stephen
+2030-01-01,New Year
+2030-05-01,Labour Day
+2030-12-25,Christmas
+2030-12-26,St Stephen
+2031-01-01,New Year
+2031-05-01,Labour Day
+2031-12-25,Christmas
+2031-12-26,St Stephen
+2032-01-01,New Year
+2032-05-01,Labour Day
+2032-12-25,Christmas
+2032-12-26,St Stephen
+2033-01-01,New Year
+2033-05-01,Labour Day
+2033-12-25,Christmas
+2033-12-26,St Stephen
+2034-01-01,New Year
+2034-05-01,Labour Day
+2034-12-25,Christmas
+2034-12-26,St Stephen
+2035-01-01,New Year
+2035-05-01,Labour Day
+2035-12-25,Christmas
+2035-12-26,St Stephen
+2036-01-01,New Year
+2036-05-01,Labour Day
+2036-12-25,Christmas
+2036-12-26,St Stephen
+2037-01-01,New Year
+2037-05-01,Labour Day
+2037-12-25,Christmas
+2037-12-26,St Stephen
+2038-01-01,New Year
+2038-05-01,Labour Day
+2038-12-25,Christmas
+2038-12-26,St Stephen
+2039-01-01,New Year
+2039-05-01,Labour Day
+2039-12-25,Christmas
+2039-12-26,St Stephen
+2040-01-01,New Year
+2040-05-01,Labour Day
+2040-12-25,Christmas
+2040-12-26,St Stephen
+2041-01-01,New Year
+2041-05-01,Labour Day
+2041-12-25,Christmas
+2041-12-26,St Stephen
+2042-01-01,New Year
+2042-05-01,Labour Day
+2042-12-25,Christmas
+2042-12-26,St Stephen
+2043-01-01,New Year
+2043-05-01,Labour Day
+2043-12-25,Christmas
+2043-12-26,St Stephen
+2044-01-01,New Year
+2044-05-01,Labour Day
+2044-12-25,Christmas
+2044-12-26,St Stephen
+2045-01-01,New Year
+2045-05-01,Labour Day
+2045-12-25,Christmas
+2045-12-26,St Stephen
+2046-01-01,New Year
+2046-05-01,Labour Day
+2046-12-25,Christmas
+2046-12-26,St Stephen
+2047-01-01,New Year
+2047-05-01,Labour Day
+2047-12-25,Christmas
+2047-12-26,St Stephen
+2048-01-01,New Year
+2048-05-01,Labour Day
+2048-12-25,Christmas
+2048-12-26,St Stephen
+2049-01-01,New Year
+2049-05-01,Labour Day
+2049-12-25,Christmas
+2049-12-26,St Stephen
+2050-01-01,New Year
+2050-05-01,Labour Day
+2050-12-25,Christmas
+2050-12-26,St Stephen
+2051-01-01,New Year
+2051-05-01,Labour Day
+2051-12-25,Christmas
+2051-12-26,St Stephen
+2052-01-01,New Year
+2052-05-01,Labour Day
+2052-12-25,Christmas
+2052-12-26,St Stephen
+2053-01-01,New Year
+2053-05-01,Labour Day
+2053-12-25,Christmas
+2053-12-26,St Stephen
+2054-01-01,New Year
+2054-05-01,Labour Day
+2054-12-25,Christmas
+2054-12-26,St Stephen
+2055-01-01,New Year
+2055-05-01,Labour Day
+2055-12-25,Christmas
+2055-12-26,St Stephen
+2056-01-01,New Year
+2056-05-01,Labour Day
+2056-12-25,Christmas
+2056-12-26,St Stephen
+2057-01-01,New Year
+2057-05-01,Labour Day
+2057-12-25,Christmas
+2057-12-26,St Stephen
+2058-01-01,New Year
+2058-05-01,Labour Day
+2058-12-25,Christmas
+2058-12-26,St Stephen
+2059-01-01,New Year
+2059-05-01,Labour Day
+2059-12-25,Christmas
+2059-12-26,St Stephen
+2060-01-01,New Year
+2060-05-01,Labour Day
+2060-12-25,Christmas
+2060-12-26,St Stephen
+2061-01-01,New Year
+2061-05-01,Labour Day
+2061-12-25,Christmas
+2061-12-26,St Stephen
+2062-01-01,New Year
+2062-05-01,Labour Day
+2062-12-25,Christmas
+2062-12-26,St Stephen
+2063-01-01,New Year
+2063-05-01,Labour Day
+2063-12-25,Christmas
+2063-12-26,St Stephen
+2064-01-01,New Year
+2064-05-01,Labour Day
+2064-12-25,Christmas
+2064-12-26,St Stephen
+2065-01-01,New Year
+2065-05-01,Labour Day
+2065-12-25,Christmas
+2065-12-26,St Stephen
+2066-01-01,New Year
+2066-05-01,Labour Day
+2066-12-25,Christmas
+2066-12-26,St Stephen
+2067-01-01,New Year
+2067-05-01,Labour Day
+2067-12-25,Christmas
+2067-12-26,St Stephen
+2068-01-01,New Year
+2068-05-01,Labour Day
+2068-12-25,Christmas
+2068-12-26,St Stephen
+2069-01-01,New Year
+2069-05-01,Labour Day
+2069-12-25,Christmas
+2069-12-26,St Stephen
+2070-01-01,New Year
+2070-05-01,Labour Day
+2070-12-25,Christmas
+2070-12-26,St Stephen
+2071-01-01,New Year
+2071-05-01,Labour Day
+2071-12-25,Christmas
+2071-12-26,St Stephen
+2072-01-01,New Year
+2072-05-01,Labour Day
+2072-12-25,Christmas
+2072-12-26,St Stephen
+2073-01-01,New Year
+2073-05-01,Labour Day
+2073-12-25,Christmas
+2073-12-26,St Stephen
+2074-01-01,New Year
+2074-05-01,Labour Day
+2074-12-25,Christmas
+2074-12-26,St Stephen
+2075-01-01,New Year
+2075-05-01,Labour Day
+2075-12-25,Christmas
+2075-12-26,St Stephen
+2076-01-01,New Year
+2076-05-01,Labour Day
+2076-12-25,Christmas
+2076-12-26,St Stephen
+2077-01-01,New Year
+2077-05-01,Labour Day
+2077-12-25,Christmas
+2077-12-26,St Stephen
+2078-01-01,New Year
+2078-05-01,Labour Day
+2078-12-25,Christmas
+2078-12-26,St Stephen
+2079-01-01,New Year
+2079-05-01,Labour Day
+2079-12-25,Christmas
+2079-12-26,St Stephen
+2080-01-01,New Year
+2080-05-01,Labour Day
+2080-12-25,Christmas
+2080-12-26,St Stephen
