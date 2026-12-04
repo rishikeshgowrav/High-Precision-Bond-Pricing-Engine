@@ -1,0 +1,15 @@
+services:
+  engine:
+    build: .
+    image: bondengine:1.0.0
+    volumes:
+      - engine-out:/app/out
+  ui:
+    build: .
+    image: bondengine:1.0.0
+    profiles: ["ui"]
+    command: ["python", "-m", "bondengine", "serve", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+volumes:
+  engine-out:
