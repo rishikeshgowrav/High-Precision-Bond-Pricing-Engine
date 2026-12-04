@@ -141,7 +141,9 @@ class Portfolio:
 
     def yield_from_clean(self, clean: np.ndarray, threads: int = 1) -> np.ndarray:
         """NaN marks rows with no solution; the rest of the batch is unaffected."""
-        dirty = np.asarray(clean, dtype=np.float64) + self.accrued
+        clean = np.asarray(clean, dtype=np.float64)
+        with np.errstate(invalid="ignore"):
+            dirty = np.where(clean > 0, clean + self.accrued, np.nan)
         return self._map(dirty, lambda m, d: (kernel.solve_yield(m, d)[0],), 1, threads)[0]
 
     def risk(self, yields: np.ndarray, threads: int = 1) -> dict[str, np.ndarray]:

@@ -49,6 +49,12 @@ def solve_legs(legs: Legs, dirty: float) -> float:
     return float(y[0])
 
 
+def _check_quote(clean: float) -> None:
+    """Accrued interest can make ``clean + accrued`` positive for a nonsense quote."""
+    if not (np.isfinite(clean) and clean > 0):
+        raise NoSolutionError(f"clean price must be positive and finite, got {clean}")
+
+
 def from_yield(ts: TermSheet, settlement: date, y: float) -> Valuation:
     legs = build_legs(ts, settlement)
     if not np.isfinite(y) or not y > kernel.lower_bound(to_matrix([legs]), 1.0)[0]:
@@ -59,13 +65,13 @@ def from_yield(ts: TermSheet, settlement: date, y: float) -> Valuation:
 def from_clean_price(ts: TermSheet, settlement: date, clean: float) -> Valuation:
     """Yield to maturity (and risk) implied by a quoted clean price."""
     legs = build_legs(ts, settlement)
-    if not np.isfinite(clean):
-        raise NoSolutionError("price must be finite")
+    _check_quote(clean)
     return _valuation(legs, solve_legs(legs, clean + float(legs.accrued)))
 
 
 def exercises(ts: TermSheet, settlement: date, clean: float) -> list[Exercise]:
     """Yield to maturity and to every remaining call date."""
+    _check_quote(clean)
     out = []
     for call in (None, *(c for c in ts.calls if c.on > settlement)):
         legs = build_legs(ts, settlement, call)
