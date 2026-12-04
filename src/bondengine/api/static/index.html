@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bond pricing engine</title>
+<link rel="icon" href="data:,">
+<style>
+/* Direction
+   World: fixed-income desk artefacts - a term sheet, a trade confirmation, a yield bulletin.
+   Leads with: yield and clean/accrued/dirty price of a real bond from the sample book.
+   Colour roles: --paper page, --ink text, --muted secondary, --rule table rules,
+   --mark the single data series and primary action, --loss errors only.
+   Type: DIN-style face (the lettering of tables and instruments), no downloads; 1.25 scale
+   13 / 16 / 20 / 25 / 49; tabular figures everywhere.
+   Shape: 0 radius on tables, 2px on inputs, nothing elevated. Motion: hover/focus only. */
+:root{--paper:#fcfcfb;--ink:#101a26;--muted:#556170;--rule:#d5dae0;--mark:#2a78d6;--action:#14559f;--loss:#a52a1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Bahnschrift,"DIN Alternate","DIN 2014","Barlow",sans-serif;font-variant-numeric:tabular-nums}
+header{padding:16px 24px;border-bottom:2px solid var(--ink)}
+h1{font-size:20px;margin:0}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:minmax(280px,4fr) 8fr;gap:32px;padding:24px;max-width:1400px}
+section,form{min-width:0}
+h2{font-size:20px;margin:32px 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+select,input,textarea,button{font:inherit;color:inherit;border:1px solid var(--rule);border-radius:2px;background:#fff;padding:8px;width:100%}
+textarea{height:320px;font:13px/1.4 Consolas,monospace;resize:vertical}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{background:var(--action);border-color:var(--action);color:#fff;margin-top:16px;cursor:pointer}
+button:hover{background:#0f4480}button:active{background:#0b3462}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
+#error{color:var(--loss);margin:12px 0 0;white-space:pre-wrap}
+.ytm{font-size:49px;line-height:1.1;font-weight:700;margin:0}
+.sub{color:var(--muted);margin:4px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:400;border-bottom-color:var(--ink)}
+.scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#krd td:last-child{text-align:left;width:60%}
+.bar{display:inline-block;height:8px;background:var(--mark);border-radius:0 4px 4px 0;vertical-align:middle}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:var(--muted);font-size:12px}
+#tip{font-size:13px;min-height:20px;margin:4px 0}
+@media (max-width:820px){main,.two{grid-template-columns:1fr}main{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bond pricing engine</h1>
+  <p id="asof">Loading the synthetic sample book…</p>
+</header>
+<main>
+  <form id="form">
+    <label for="pick">Sample bond</label>
+    <select id="pick"></select>
+    <label for="sheet">Term sheet (editable JSON)</label>
+    <textarea id="sheet" spellcheck="false"></textarea>
+    <label for="settle">Settlement date</label>
+    <input id="settle" type="date" required>
+    <div class="pair">
+      <div><label for="mode">Quote type</label>
+        <select id="mode"><option value="clean_price">Clean price</option><option value="yield">Yield (%)</option></select></div>
+      <div><label for="value">Quote</label><input id="value" type="number" step="any" required></div>
+    </div>
+    <button id="go">Price bond</button>
+    <p id="error" role="alert"></p>
+  </form>
+  <section id="result" hidden>
+    <p class="ytm" id="ytm"></p>
+    <p class="sub" id="sub"></p>
+    <div class="two">
+      <table id="prices"></table>
+      <table id="risk"></table>
+    </div>
+    <h2>Clean price against yield</h2>
+    <div id="chart"></div>
+    <p id="tip" aria-live="polite"></p>
+    <details><summary>Show the curve as a table</summary><div class="scroll"><table id="points"></table></div></details>
+    <div id="callblock"><h2>Yield to each exercise date</h2><table id="calls"></table></div>
+    <h2>Cash flows owed to the buyer, per 100 face</h2>
+    <div class="scroll"><table id="flows"></table></div>
+    <div id="krdblock"><h2>Key-rate durations on the government curve</h2><table id="krd"></table></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const pct = x => (100 * x).toFixed(4) + "%";
+const num = (x, d = 4) => x.toFixed(d);
+let bonds = [];
+
+function table(id, head, rows) {
+  const t = $(id); t.replaceChildren();
+  if (head) { const tr = t.insertRow(); head.forEach(h => { const th = document.createElement("th"); th.textContent = h; tr.append(th); }); }
+  rows.forEach(r => { const tr = t.insertRow(); r.forEach(v => { const td = tr.insertCell(); v instanceof Node ? td.append(v) : td.textContent = v; }); });
+}
+
+function el(name, attrs, text) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text) n.textContent = text;
+  return n;
+}
+
+function chart(points, y0, p0) {
+  const W = 760, H = 300, L = 52, R = 16, T = 12, B = 36;
+  const xs = points.map(p => p[0]), ps = points.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), lo = Math.min(...ps), hi = Math.max(...ps);
+  const sx = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - R);
+  const sy = v => T + (hi - v) / (hi - lo || 1) * (H - T - B);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Clean price falls as yield rises"});
+  for (let i = 0; i <= 4; i++) {
+    const p = lo + (hi - lo) * i / 4, y = x0 + (x1 - x0) * i / 4;
+    svg.append(el("line", {x1: L, x2: W - R, y1: sy(p), y2: sy(p), stroke: "#e4e7eb"}),
+               el("text", {x: L - 6, y: sy(p) + 4, "text-anchor": "end"}, p.toFixed(1)),
+               el("text", {x: sx(y), y: H - 18, "text-anchor": "middle"}, (100 * y).toFixed(2) + "%"));
+  }
+  svg.append(el("text", {x: (W + L) / 2, y: H - 2, "text-anchor": "middle"}, "Yield (price per 100 face on the vertical axis)"));
+  svg.append(el("path", {d: "M" + points.map(p => sx(p[0]) + "," + sy(p[1])).join("L"), fill: "none", stroke: "#2a78d6", "stroke-width": 2}));
+  const cross = el("line", {y1: T, y2: H - B, stroke: "#556170", "stroke-dasharray": "3 3", visibility: "hidden"});
+  svg.append(cross, el("circle", {cx: sx(y0), cy: sy(p0), r: 5, fill: "#2a78d6", stroke: "#fcfcfb", "stroke-width": 2}),
+             el("text", {x: sx(y0) + 10, y: sy(p0) - 8, style: "fill:#101a26"}, `${p0.toFixed(2)} at ${pct(y0)}`));
+  svg.addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * W;
+    const p = points.reduce((a, b) => Math.abs(sx(b[0]) - vx) < Math.abs(sx(a[0]) - vx) ? b : a);
+    cross.setAttribute("x1", sx(p[0])); cross.setAttribute("x2", sx(p[0])); cross.setAttribute("visibility", "visible");
+    $("tip").textContent = `Yield ${pct(p[0])}: clean price ${num(p[1])}`;
+  });
+  svg.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); $("tip").textContent = ""; });
+  $("chart").replaceChildren(svg);
+}
+
+function show(d, isin) {
+  $("result").hidden = false;
+  $("ytm").textContent = pct(d.yield) + " yield";
+  $("sub").textContent = `${isin}, settling ${d.settlement}. Yield to worst ${pct(d.yield_to_worst)}.`;
+  table("prices", ["Price per 100", ""], [["Clean", num(d.clean, 6)], ["Accrued interest", num(d.accrued, 6)], ["Dirty", num(d.dirty, 6)],
+    ["Z-spread", d.z_spread === null ? "settles before curve date" : num(1e4 * d.z_spread, 1) + " bp"]]);
+  table("risk", ["Sensitivity", ""], [["Macaulay duration", num(d.macaulay_duration)], ["Modified duration", num(d.modified_duration)],
+    ["Convexity", num(d.convexity)], ["DV01", num(d.dv01, 6)], ["Price elasticity to yield", num(d.yield_elasticity)]]);
+  chart(d.price_yield, d.yield, d.clean);
+  table("points", ["Yield", "Clean price"], d.price_yield.map(p => [pct(p[0]), num(p[1])]));
+  $("callblock").hidden = !d.exercises.length;
+  table("calls", ["Date", "Type", "Yield"], d.exercises.map(e => [e.date, e.type, pct(e.yield)]));
+  table("flows", ["Payment date", "Accrual", "Rate", "Coupon", "Principal", "Total"],
+    d.cash_flows.map(f => [f.payment_date, `${f.accrual_start} to ${f.accrual_end}`, pct(f.rate), num(f.coupon), num(f.principal), num(f.total)]));
+  $("krdblock").hidden = !d.key_rate_durations;
+  if (d.key_rate_durations) {
+    const max = Math.max(...d.key_rate_durations.map(k => Math.abs(k.duration))) || 1;
+    table("krd", ["Tenor", "Duration", ""], d.key_rate_durations.map(k => {
+      const bar = document.createElement("span"); bar.className = "bar"; bar.style.width = 220 * Math.abs(k.duration) / max + "px";
+      return [k.tenor + "y", num(k.duration), bar];
+    }));
+  }
+}
+
+async function price(event) {
+  event?.preventDefault();
+  $("error").textContent = "";
+  $("go").disabled = true;
+  try {
+    const ts = JSON.parse($("sheet").value), mode = $("mode").value, raw = Number($("value").value);
+    const body = {term_sheet: ts, settlement: $("settle").value, [mode]: mode === "yield" ? raw / 100 : raw};
+    const res = await fetch("price", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    const data = await res.json();
+    if (!res.ok) throw new Error(Array.isArray(data.detail) ? data.detail.map(x => `${x.loc.slice(1).join(".")}: ${x.msg}`).join("\n") : data.detail);
+    show(data, ts.isin);
+  } catch (e) {
+    $("result").hidden = true;
+    $("error").textContent = "Could not price this bond.\n" + e.message;
+  } finally { $("go").disabled = false; }
+}
+
+function choose() {
+  const b = bonds[$("pick").value];
+  $("sheet").value = JSON.stringify(b.term_sheet, null, 1);
+  $("settle").value = b.settlement;
+  $("mode").value = "clean_price";
+  $("value").value = b.clean_price;
+  price();
+}
+
+$("form").addEventListener("submit", price);
+$("pick").addEventListener("change", choose);
+fetch("samples").then(r => r.json()).then(d => {
+  bonds = d.bonds;
+  $("asof").textContent = `${bonds.length} synthetic sample bonds, market snapshot ${d.as_of.replace("T", " ")}.`;
+  bonds.forEach((b, i) => {
+    const t = b.term_sheet, kind = t.calls.length ? "callable" : t.amortization.length ? "amortizing" : t.coupon_steps.length ? "step-up" : Number(t.coupon_rate) ? (100 * t.coupon_rate).toFixed(2) + "%" : "zero";
+    $("pick").add(new Option(`${t.isin}  ${t.sector} ${t.rating}, ${kind}, ${t.maturity_date}`, i));
+  });
+  const first = bonds.findIndex(b => b.term_sheet.calls.length);
+  $("pick").value = Math.max(first, 0);
+  choose();
+}).catch(e => $("error").textContent = "Sample data did not load: " + e.message);
+</script>
+</body>
+</html>
