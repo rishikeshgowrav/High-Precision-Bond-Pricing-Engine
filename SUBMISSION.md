@@ -1,9 +1,9 @@
 # Problem 1: High-Precision Bond Pricing Engine
 
-**Candidate Name:** [Full Name]
-**Institution & Roll Identifier:** [College Name | Roll Number]
-**GitHub Repository Link:** [URL]
-**Target Commit Hash:** [SHA, as sent to the coordinator]
+**Candidate Name:** G RISHIKESH GOWRAV
+**Institution & Roll Identifier:** VIT-AP UNIVERSITY, 23BCE7728
+**GitHub Repository Link:** https://github.com/rishikeshgowrav/High-Precision-Bond-Pricing-Engine
+**Target Commit Hash:** 3fb71d7abed3b42aa9bd801f6bc77b47c2269ac8
 
 ## 1. Problem Definition
 
